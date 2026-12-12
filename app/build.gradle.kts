@@ -10,7 +10,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "uz.bakhrom"
+        applicationId = "uz.bakhrom.calendar"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
