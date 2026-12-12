@@ -1,4 +1,4 @@
-package uz.bakhrom
+package uz.bakhrom.calendar
 
 import org.junit.Test
 

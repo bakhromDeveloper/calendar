@@ -1,4 +1,4 @@
-package uz.bakhrom
+package uz.bakhrom.calendar
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import uz.bakhrom.calendar.CalendarScreen
-import uz.bakhrom.ui.theme.CalendarTheme
+import uz.bakhrom.calendar.ui.theme.CalendarTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

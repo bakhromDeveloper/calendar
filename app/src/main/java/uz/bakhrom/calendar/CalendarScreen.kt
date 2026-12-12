@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,7 +30,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import uz.bakhrom.ui.theme.CalendarTheme
+import uz.bakhrom.calendar.ui.theme.CalendarTheme
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -46,8 +48,13 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
     Column(modifier = modifier.padding(horizontal = 16.dp)) {
         MonthHeader(
             title = month.title(),
+            showToday = selected != today || month != YearMonth.from(today),
             onPrev = { monthIndex-- },
             onNext = { monthIndex++ },
+            onToday = {
+                selectedDay = today.toEpochDay()
+                monthIndex = YearMonth.from(today).toIndex()
+            },
         )
 
         Row(Modifier.fillMaxWidth()) {
@@ -57,7 +64,11 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (day == DayOfWeek.SUNDAY) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 )
             }
         }
@@ -82,17 +93,42 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
             }
         }
 
-        HorizontalDivider(Modifier.padding(vertical = 12.dp))
+        DayInfoCard(
+            date = selected,
+            today = today,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 16.dp),
+        )
+    }
+}
 
+@Composable
+private fun DayInfoCard(date: LocalDate, today: LocalDate, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
         Text(
-            text = selected.fullLabel(),
-            style = MaterialTheme.typography.titleMedium,
+            text = relativeLabel(date, today),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "Bu kun uchun hali reja yo'q",
+            text = date.fullLabel(),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+        Text(
+            text = "${date.weekOfYear()}-hafta · yilning ${date.dayOfYear}-kuni · " +
+                "yil oxirigacha ${date.daysLeftInYear()} kun",
             style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.75f),
+            modifier = Modifier.padding(top = 8.dp),
         )
     }
 }
@@ -100,17 +136,30 @@ fun CalendarScreen(modifier: Modifier = Modifier) {
 @Composable
 private fun MonthHeader(
     title: String,
+    showToday: Boolean,
     onPrev: () -> Unit,
     onNext: () -> Unit,
+    onToday: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 8.dp),
+        )
+        if (showToday) {
+            TextButton(onClick = onToday) { Text("Bugun") }
+        }
         TextButton(onClick = onPrev) { Text("‹", style = MaterialTheme.typography.headlineSmall) }
-        Text(text = title, style = MaterialTheme.typography.titleLarge)
         TextButton(onClick = onNext) { Text("›", style = MaterialTheme.typography.headlineSmall) }
     }
 }
@@ -128,6 +177,7 @@ private fun DayCell(
     val content = when {
         isSelected -> MaterialTheme.colorScheme.onPrimary
         !inMonth -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        date.dayOfWeek == DayOfWeek.SUNDAY -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurface
     }
 
@@ -139,7 +189,7 @@ private fun DayCell(
             .background(background)
             .then(
                 if (isToday && !isSelected) {
-                    Modifier.border(1.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                    Modifier.border(1.5.dp, MaterialTheme.colorScheme.primary, CircleShape)
                 } else {
                     Modifier
                 }
@@ -150,8 +200,8 @@ private fun DayCell(
     ) {
         Text(
             text = date.dayOfMonth.toString(),
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = if (isToday || isSelected) FontWeight.Bold else FontWeight.Normal,
             color = content,
         )
     }

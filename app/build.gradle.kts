@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "uz.bakhrom"
+    namespace = "uz.bakhrom.calendar"
     compileSdk {
         version = release(37)
     }

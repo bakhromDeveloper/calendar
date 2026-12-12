@@ -4,6 +4,8 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
+import java.time.temporal.ChronoUnit
+import java.time.temporal.IsoFields
 import java.util.Locale
 
 /** Hafta dushanbadan boshlanadi. */
@@ -43,3 +45,21 @@ fun YearMonth.title(locale: Locale = Locale.getDefault()): String =
 fun LocalDate.fullLabel(locale: Locale = Locale.getDefault()): String =
     "$dayOfMonth ${month.getDisplayName(TextStyle.FULL, locale)} $year, " +
         dayOfWeek.getDisplayName(TextStyle.FULL, locale)
+
+/** Tanlangan kun bugundan qancha uzoqligini so'z bilan aytadi. */
+fun relativeLabel(date: LocalDate, today: LocalDate): String {
+    val days = ChronoUnit.DAYS.between(today, date)
+    return when {
+        days == 0L -> "Bugun"
+        days == 1L -> "Ertaga"
+        days == -1L -> "Kecha"
+        days > 0 -> "$days kundan keyin"
+        else -> "${-days} kun oldin"
+    }
+}
+
+/** ISO bo'yicha yilning nechanchi haftasi. */
+fun LocalDate.weekOfYear(): Int = get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+
+/** Yil oxirigacha qolgan kunlar. */
+fun LocalDate.daysLeftInYear(): Int = lengthOfYear() - dayOfYear
